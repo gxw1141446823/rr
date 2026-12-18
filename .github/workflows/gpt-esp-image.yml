@@ -1,0 +1,35 @@
+name: GPT ESP Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream RR release tag to convert
+        type: string
+        default: "26.9.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-gpt-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdisk dosfstools e2fsprogs unzip zip
+
+      - name: Build GPT+ESP image
+        run: bash scripts/build-gpt-image.sh "${{ inputs.tag }}"
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rr-gpt-${{ inputs.tag }}
+          path: dist/rr-gpt-*.img.zip
+          retention-days: 14
